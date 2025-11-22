@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpyBlue Sede 3</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+        header {
+            background-color: #111;
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid gold;
+        }
+        #container {
+            display: flex;
+            height: 100vh;
+        }
+        #roomsSidebar {
+            width: 300px;
+            background-color: #111;
+            border-left: 2px solid gold;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        #mainContent {
+            flex: 1;
+            padding: 20px;
+        }
+        h2 {
+            color: gold;
+        }
+        .roomButton {
+            background: #222;
+            color: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid gold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .roomButton:hover {
+            background: #333;
+        }
+        select, input, textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            background: #222;
+            border: 1px solid gold;
+            color: white;
+        }
+        button {
+            padding: 10px 15px;
+            background: gold;
+            border: none;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SpyBlue Sede 3</h1>
+    </header>
+
+    <div id="container">
+        <div id="mainContent">
+            <h2>Bienvenido</h2>
+            <p>Selecciona un apartado del panel derecho.</p>
+        </div>
+
+        <div id="roomsSidebar">
+            <h2>Rooms</h2>
+            <div id="roomsList"></div>
+
+            <h2>Generar Reporte</h2>
+            <button onclick="generarReporte()">Generar Reporte de Entrega</button>
+
+            <h2>Inventario</h2>
+            <div id="inventario"></div>
+
+            <h2>Observaciones</h2>
+            <textarea id="observaciones" placeholder="Añadir observaciones..."></textarea>
+
+            <h2>Modelos</h2>
+            <button onclick="mostrarAgregarModelo()">Agregar Modelo</button>
+
+            <h2>Hora de llegada</h2>
+            <button onclick="mostrarHoras()">Registrar Horas</button>
+        </div>
+    </div>
+
+    <script>
+        const inventarioItems = {
+            "fuckmachine": 6,
+            "memoria lovense": 8,
+            "silla en u": 3,
+            "acople 3 dildos": 1,
+            "lush": 3,
+            "lush hibrido": 1,
+            "aro auxiliar": 4,
+            "panel": 2,
+            "reflector rgb": 9,
+            "camara auxiliar": 2
+        };
+
+        const rooms = Array.from({ length: 11 }, (_, i) => ({ nombre: `Room ${i + 1}`, objetos: [] }));
+
+        function cargarRooms() {
+            const list = document.getElementById("roomsList");
+            list.innerHTML = '';
+            rooms.forEach((room, index) => {
+                const btn = document.createElement("div");
+                btn.className = "roomButton";
+                btn.textContent = room.nombre;
+                btn.onclick = () => abrirRoom(index);
+                list.appendChild(btn);
+            });
+        }
+
+        function abrirRoom(i) {
+            const room = rooms[i];
+            document.getElementById("mainContent").innerHTML = `
+                <h2>${room.nombre}</h2>
+                <h3>Agregar objeto</h3>
+                <select id="objetoSelect">
+                    <option value="fuckmachine">Fuckmachine</option>
+                    <option value="memoria lovense">Memoria Lovense</option>
+                    <option value="camara auxiliar">Cámara Auxiliar</option>
+                    <option value="aro auxiliar">Aro Auxiliar</option>
+                    <option value="panel">Panel</option>
+                    <option value="silla en u">Silla en U</option>
+                    <option value="reflector rgb">Reflector RGB</option>
+                    <option value="acople 3 dildos">Acople 3 Dildos</option>
+                    <option value="lush">Lush</option>
+                    <option value="lush hibrido">Lush Híbrido</option>
+                </select>
+                <button onclick="agregarObjeto(${i})">Agregar</button>
+                <h3>Objetos añadidos:</h3>
+                <ul id="listaObjetos">
+                    ${room.objetos.map(o => `<li>${o}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        function agregarObjeto(i) {
+            const obj = document.getElementById("objetoSelect").value;
+            rooms[i].objetos.push(obj);
+            abrirRoom(i);
+        }
+
+        function cargarInventario() {
+            const inv = document.getElementById("inventario");
+            inv.innerHTML = Object.entries(inventarioItems)
+                .map(([item, cant]) => `<p>${item}: ${cant}</p>`)
+                .join('');
+        }
+
+        function generarReporte() {
+            let reporte = "REPORTE DE ENTREGA\n\n";
+            rooms.forEach(room => {
+                reporte += `${room.nombre}: ${room.objetos.join(', ') || 'Sin objetos'}\n`;
+            });
+
+            reporte += "\nObjetos restantes en inventario:\n";
+            for (let [item, cant] of Object.entries(inventarioItems)) {
+                reporte += `${item}: ${cant}\n`;
+            }
+
+            reporte += `\nOBSERVACIONES:\n${document.getElementById("observaciones").value}`;
+
+            alert(reporte);
+        }
+
+        cargarRooms();
+        cargarInventario();
+    </script>
+</body>
+</html>
